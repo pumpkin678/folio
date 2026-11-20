@@ -1,7 +1,12 @@
 node_modules/
 dist/
-.DS_Store
 *.log
 .sites-runtime/
 .sites-checkout/
 test-results/
+
+# macOS 本地脚本与系统文件
+*.command
+.DS_Store
+._*
+__MACOSX/
