@@ -8,7 +8,7 @@ import test from 'node:test';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const context = {window: {}};
 vm.runInNewContext(fs.readFileSync(path.join(root, 'web/assets/graph.js'), 'utf8'), context);
-const {createModel, layout} = context.window.FolioGraph;
+const {createModel, layout, connection, initialState} = context.window.FolioGraph;
 const material = (id, extra = {}) => ({id, title: id, subject: 'a', category: 'material', type: 'def', references: [], blocks: [], ...extra});
 const roadmap = (id, ids, extra = {}) => ({id, title: id, subject: 'a', category: 'roadmap', purpose: 'learn', blocks: ids.map(id => ({kind: 'material', id})), ...extra});
 const plain = value => JSON.parse(JSON.stringify(value));
@@ -78,4 +78,25 @@ test('all built subjects have complete material coverage and valid path endpoint
     for (const node of visible) assert.ok(Number.isFinite(positions[node.id].x) && Number.isFinite(positions[node.id].y));
   }
   assert.equal(count, data.entries.filter(entry => entry.category === 'material').length);
+});
+
+test('arrow endpoints stay clear of their nodes at each zoom and follow the curved lane', () => {
+  const a = {x: 0, y: 0}, b = {x: 300, y: 60};
+  for (const scale of [.2, 1, 3]) {
+    for (const lane of [-18, 0, 18]) {
+      const [x, y, cx, cy, u, v] = connection(a, b, scale, lane, 12, 16);
+      assert.ok(Math.abs(Math.hypot(x, y) * scale - 12) < 1e-8);
+      assert.ok(Math.abs(Math.hypot(u-b.x, v-b.y) * scale - 16) < 1e-8);
+      assert.ok(Math.abs((cx-u)*(b.y-v) - (cy-v)*(b.x-u)) < 1e-8);
+    }
+  }
+  assert.equal(connection(a, a, 1, 0, 12, 16), null);
+  assert.equal(connection(a, b, .05, 0, 12, 16), null);
+});
+
+test('the default atlas shows relations without superimposing reading routes', () => {
+  const state = initialState();
+  assert.equal(state.relations, true);
+  assert.equal(state.paths, false);
+  assert.equal(state.labels, true);
 });
