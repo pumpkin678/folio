@@ -101,10 +101,20 @@
     return `<nav class="tabs" aria-label="学科内容">${[['overview','grid'],['materials','book'],['graph','graph'],['roadmaps','route'],['practice','pen'],['exercises','layers'],['mistakes','refresh']].map(([key,name])=>`<a class="tab ${selected===key?'active':''}" href="${url(s.slug,key)}" ${selected===key?'aria-current="page"':''}>${icon(name,'sm')}${labels[key]}${['overview','graph'].includes(key)?'':`<span class="tab-count">${count(key)}</span>`}</a>`).join('')}</nav>`;
   }
   function shell(s,body){
-    const options=data.subjects.map(subject=>`<option value="${h(subject.slug)}" ${s===subject?'selected':''}>${h(subject.title)}</option>`).join('');
+    const options=data.subjects.map(subject=>{
+      const active=s.slug===subject.slug;
+      const number=String(subject.order).padStart(2,'0');
+      return `<a href="${url(subject.slug)}" data-volume="${h(subject.order)}" ${active?'aria-current="true"':''}>
+        <span aria-hidden="true">${h(number)}</span>${h(subject.title)}
+        ${active?icon('check','sm'):''}
+      </a>`;
+    }).join('');
     return `<div class="page" data-view="${h(current.view)}" data-volume="${h(s.order)}">
       <div class="volume-nav">
-        <label class="volume-select"><select id="switch-subject" aria-label="切换学科">${options}</select>${icon('down','sm')}</label>
+        <details class="volume-select">
+          <summary id="switch-subject" aria-label="切换学科，当前为${h(s.title)}">${h(s.title)}${icon('down','sm')}</summary>
+          <nav class="volume-menu" aria-label="切换学科">${options}</nav>
+        </details>
         ${tabs(s,current.view)}
       </div>
       ${subjectHeader(s)}${body}
@@ -357,8 +367,32 @@
     event.preventDefault();
     (app.hidden?front.home:app).focus();
   };
-  document.addEventListener('change',event=>{
-    if(event.target.id==='switch-subject')location.hash=url(event.target.value);
+  function closeVolumeMenu(event){
+    const menu=app.querySelector('.volume-select[open]');
+    if(menu && (!menu.contains(event.target) || (event.type==='click' && event.target.closest('a')))){
+      menu.open=false;
+    }
+  }
+  document.addEventListener('click',closeVolumeMenu);
+  document.addEventListener('focusin',closeVolumeMenu);
+  app.addEventListener('keydown',event=>{
+    const menu=event.target.closest('.volume-select');
+    if(!menu)return;
+    if(event.key==='Escape' && menu.open){
+      menu.open=false;
+      menu.querySelector('summary').focus();
+      return;
+    }
+    if(!['ArrowDown','ArrowUp','Home','End'].includes(event.key))return;
+    event.preventDefault();
+    menu.open=true;
+    const links=[...menu.querySelectorAll('a')];
+    const index=links.indexOf(event.target);
+    const last=links.length-1;
+    let next=index+(event.key==='ArrowUp'?-1:1);
+    if(event.key==='Home' || next>last)next=0;
+    if(event.key==='End' || next<0)next=last;
+    links[next].focus();
   });
   document.addEventListener('input',event=>{if(event.target.id==='practice-query'){filters[`practice-${current.subject}`].query=event.target.value;updatePracticeResults();}if(event.target.id==='mistake-query'){filters[`mistakes-${current.subject}`].query=event.target.value;updateMistakeResults();}});
   document.addEventListener('change',event=>{if(event.target.id==='practice-date'){filters[`practice-${current.subject}`].date=event.target.value;updatePracticeResults();}if(event.target.id==='mistake-status'){filters[`mistakes-${current.subject}`].status=event.target.value;updateMistakeResults();}if(event.target.id==='exercise-date'){filters[`exdate-${current.subject}`]=event.target.value;render(true);}});
