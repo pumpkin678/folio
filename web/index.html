@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="theme-color" content="#f7f8f4">
+  <meta name="theme-color" content="#faf9f5">
   <meta name="description" content="Folio 数学手记：用定义、定理和例子构筑理解，沿学习路线前行，用习题检验所学。">
   <title>Folio · 数学手记</title>
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
@@ -14,12 +14,69 @@
   <link rel="stylesheet" href="assets/overview.css">
   <link rel="stylesheet" href="assets/graph.css">
   <link rel="stylesheet" href="assets/reading.css" media="screen">
+  <link rel="stylesheet" href="assets/folio.css">
+  <link rel="stylesheet" href="assets/edition.css">
+  <script src="assets/geometry.js" defer></script>
+  <script src="assets/covers.js" defer></script>
+  <script src="assets/home.js" defer></script>
   <script src="assets/graph.js" defer></script>
   <script src="assets/app.js" defer></script>
 </head>
 <body>
-  <a class="skip-link" href="#main">跳至正文</a>
-  <div id="app"></div>
+  <a class="skip-link" href="#home">跳至正文</a>
+
+  <header class="masthead"><div class="bar">
+    <a class="brand" href="#home" aria-label="Folio 首页">
+      <img src="assets/favicon.svg" alt="" width="38" height="38">Folio
+    </a>
+    <nav aria-label="全站导航">
+      <a href="#library">学科目录</a><a href="#selection">精选笔记</a>
+    </nav>
+    <a id="history-link" aria-label="学习记录"><svg viewBox="0 0 24 24"><path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l3 2"/></svg><span>学习记录</span></a>
+    <button id="search" aria-label="搜索笔记"><svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m16 16 5 5"/></svg><span>搜索笔记</span><kbd>⌘ K</kbd></button>
+  </div></header>
+  <main id="home" tabindex="-1" hidden>
+    <section class="frontispiece">
+      <div class="copy">
+        <div class="kicker"><span>数学手记</span> <i></i> Mathematical Notebook</div>
+        <h1>Mathematics,<br><em>connected.<svg viewBox="0 0 320 20" aria-hidden="true" preserveAspectRatio="none"><path d="M1 15 C73 4 216 2 319 10 C214 5 83 8 1 15Z"/></svg></em></h1>
+        <p id="totals"></p>
+        <div class="actions"><a id="learn"></a><a id="graph"><svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="3"/><circle cx="18" cy="8" r="2"/><circle cx="13" cy="18" r="3"/><path d="M9 6.5 16 8M7.5 9l4 6m3 0 2.5-5"/></svg>探索知识图谱</a></div>
+      </div>
+      <figure>
+        <div class="plate">
+          <canvas id="surface" width="1200" height="720" tabindex="0" aria-label="三维曲面，拖动或使用方向键旋转"></canvas>
+          <div class="lens" aria-hidden="true"></div>
+        </div>
+        <figcaption>
+          <span id="figureTitle" aria-live="polite"></span>
+          <button id="prev" aria-label="上一个曲面"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+          <button id="next" aria-label="下一个曲面"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+          <button id="spin" aria-label="自动旋转"></button>
+        </figcaption>
+      </figure>
+    </section>
+    <section class="library" id="library">
+      <div class="heading"><h2>学科目录 <em>Subjects</em></h2>
+        <div class="view" role="group" aria-label="目录布局">
+          <button id="grid" aria-label="书封视图" aria-pressed="true" title="书封视图"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h7v7h-7z"/></svg></button>
+          <button id="list" aria-label="列表视图" aria-pressed="false" title="列表视图"><svg viewBox="0 0 24 24"><path d="M4 5h16M4 12h16M4 19h16"/></svg></button>
+        </div>
+      </div>
+      <div id="subjects"></div>
+    </section>
+    <section class="notes" id="selection">
+      <h2>精选笔记 <em>Selected notes</em></h2>
+      <div id="notes"></div>
+    </section>
+  </main>
+  <dialog id="finder" aria-label="搜索笔记">
+    <div class="input"><input type="search" placeholder="搜索学科、材料、路线、习题…" aria-label="搜索笔记"><button aria-label="关闭搜索">×</button></div>
+    <div class="scope" hidden><button data-scope="current">当前学科</button><button data-scope="all">全部学科</button></div>
+    <div id="results"></div>
+    <footer><span id="count" role="status"></span><span>Esc 关闭</span></footer>
+  </dialog>
+  <main id="app" tabindex="-1" hidden></main>
   <div id="overlays"></div>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
   <!-- CONTENT_DATA -->

@@ -1,0 +1,246 @@
+/* Each chapter inherits its tint from the cover on the shelf. */
+.card:first-child,[data-volume="1"] {--cover:#f3dece}
+.card:nth-child(2),[data-volume="2"] {--cover:#efe7ce}
+.card:nth-child(3),[data-volume="3"] {--cover:#e5e1ec}
+.card:nth-child(4),[data-volume="4"] {--cover:#dfe7ee}
+.card:nth-child(5),[data-volume="5"] {--cover:#f1dfdb}
+
+.page {width:min(87%,1200px); margin:0 auto; padding-bottom:30px; overflow-wrap:anywhere}
+.volume-nav,.tabs,.tab,.volume-select,.page-footer,.page-footer a,.page-footer button,.chapter,.volume-number {
+  display:flex; align-items:center;
+}
+.volume-nav {border-block:1px solid var(--line); gap:26px; margin-bottom:32px}
+.volume-select {position:relative; flex:none}
+.volume-select select {
+  appearance:none; color:var(--ink); background:var(--cover,var(--wash)); border:0;
+  border-radius:9px; padding:9px 34px 9px 15px; font:600 16px var(--serif); cursor:pointer;
+}
+.volume-select svg {position:absolute; right:12px; pointer-events:none}
+.tabs {flex:1; gap:clamp(18px,2.2vw,34px); overflow:auto; scrollbar-width:thin}
+.tab {min-height:64px; gap:7px; color:var(--muted); font-size:14px; flex:none; border-bottom:2px solid transparent}
+.tab.active {color:var(--clay); border-color:currentColor; font-weight:600}
+.tab-count {font:italic 14px var(--serif); color:var(--muted)}
+.tab:focus-visible {outline-offset:-3px}
+.tab:hover,.page-footer a:hover,.page-footer button:hover,.text-link:hover,.aside-list a:hover,
+.map-node h3 a:hover,.highlight-card h3 a:hover,.review-list a:hover,.roadmap-panel h3 a:hover {color:var(--clay)}
+.page-footer {gap:24px; flex-wrap:wrap; padding:22px 0 0; margin-top:48px; border-top:1px solid var(--line); font-size:13px}
+.page-footer a,.page-footer button {gap:7px; padding:0}
+.page-footer .save-state {margin-right:auto; color:var(--muted)}
+.save-state .dot {background:var(--clay)}
+.chapter,.graph-heading h1 {gap:16px; margin-bottom:28px}
+.chapter h1,.graph-heading h1,.detail-header h1 {font:600 clamp(30px,3vw,42px)/1.32 var(--serif); letter-spacing:-.02em}
+.graph-heading h1 {margin:0}
+.chapter em,.graph-heading em {font:italic 21px var(--serif); color:var(--clay)}
+.graph-heading em {margin-left:8px}
+.volume-cover {
+  display:grid; grid-template-columns:minmax(0,1fr) 30%; align-items:center; gap:40px;
+  padding:clamp(26px,3vw,44px) 5%; margin-bottom:38px; border-radius:19px; background:var(--cover,var(--wash));
+}
+.volume-number {gap:14px; font:italic 19px var(--serif)}
+.volume-number i {width:34px; height:1px; background:currentColor}
+.volume-cover h1 {font:600 clamp(38px,4.2vw,62px)/1.3 var(--serif); margin:12px 0}
+.volume-cover p {max-width:40em; margin-bottom:24px; line-height:1.8; font-size:16px}
+.volume-art {min-width:0}
+.volume-art svg {fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round}
+.volume-art .study {display:block; height:clamp(148px,16vw,220px); margin:0; stroke-width:.62}
+.volume-cover .btn.secondary {background:transparent; border-color:#25221b50}
+.btn {font-size:14px; border-radius:10px; padding:11px 18px}
+.btn.primary:hover {background:#45413c}
+.btn.secondary:hover,.filter-chip:hover {background:var(--wash); border-color:#b7b1a7}
+.btn.small,.text-link,.filter-chip,.result-meta,.course-info,.map-outline span,.practice-shortcut,
+.inline-search input,.exercise-date-filter,.notebook-status-filter,.review-card p,.review-list a {font-size:14px}
+.btn.small {padding:9px 14px}
+.badge {font:500 12px/1.5 var(--sans); color:var(--ink); border-radius:6px; padding:4px 9px}
+.badge.def {background:#e4ebef; color:#365366}
+.badge.thm,.badge.exercise {background:#f4e2d7; color:#873d24}
+.badge.eg,.badge.review-point {background:#eae4ef; color:#5b456c}
+.badge.roadmap {background:#f1ead4; color:#645326}
+.filters {gap:9px; margin-bottom:22px}
+.filter-chip,.inline-search,.filters select,.notebook-status-filter select {border:1px solid var(--line); background:transparent; border-radius:9px; padding:8px 14px}
+.filter-chip.active,.self-assessment .btn.selected,.mistake-assessment .btn.selected {
+  background:var(--ink); border-color:var(--ink); color:var(--paper)
+}
+.inline-search {width:min(100%,290px); background:var(--surface)}
+.inline-search:focus-within {border-color:var(--clay)}
+.tag {white-space:normal; overflow-wrap:anywhere; min-width:0}
+.read-button,.highlight-meta .read-button {width:32px; height:32px; border-color:#bfb9af; background:transparent}
+.read-button:hover {border-color:var(--clay); color:var(--clay)}
+.read-button.done,.highlight-meta .read-button.done,.read-dot.done {background:var(--clay); color:white; border-color:var(--clay)}
+.progress-track span {background:var(--clay)}
+.section-head {gap:12px; margin-bottom:20px}
+.section-head h2,.review-card h3 {font:600 23px/1.5 var(--serif)}
+.section-head .english-label {font-size:17px}
+.section-head h2>.icon {display:none}
+.highlight-count {border:none; color:var(--muted); font-size:13px}
+.highlight-card,.material-card,.roadmap-panel,.mistake-card,.map-node,.embedded-material,
+.article-card,.notebook-intro,.review-card,.empty-state,.architecture>div {
+  border:1px solid var(--line); border-radius:15px; background:var(--surface); min-width:0;
+}
+.highlight-primary {background:color-mix(in srgb,var(--cover) 32%,var(--surface)); border-color:var(--cover)}
+.highlight-position {font:italic 13px var(--serif)}
+.highlight-statement,.highlight-primary .highlight-footer {border-color:#27221b20}
+.highlight-primary h3 {font-weight:600}
+.highlight-footer>span,.card-footer,.course-info,.map-node-time,.progress-label {font-size:13px}
+.subject-highlights,.overview-learning {margin-bottom:40px}
+.subject-note {background:var(--cover); color:var(--ink); border-radius:15px}
+.subject-note .eyebrow {color:var(--muted); font-size:11px}
+.subject-note .btn {background:var(--ink); color:white}
+.material-card {padding:22px}
+.material-card:hover,.mistake-card:hover,.roadmap-panel:hover {border-color:#b9afa3; box-shadow:none}
+.material-card:hover .card-title,.mistake-card h3 a:hover,.exercise-row:hover .exercise-title {color:var(--clay)}
+.material-card .card-title {font-weight:600}
+.card-footer {gap:12px; flex-wrap:wrap}
+.card-footer .tags {flex-wrap:wrap}
+.stats {border:0; border-block:1px solid var(--line); background:none; border-radius:0; padding:14px 0}
+.stat-icon {border:none; background:var(--wash); color:var(--ink)}
+.stat-number span {font-size:13px}
+.roadmap-list {grid-template-columns:repeat(2,minmax(0,1fr)); align-items:stretch}
+.roadmap-panel {display:flex; flex-direction:column}
+.roadmap-panel .course-footer {margin-top:auto; flex-wrap:wrap}
+.roadmap-panel .map-outline {margin:0 0 22px}
+.map-outline span {border-color:var(--cover)}
+.map-node-number,.exercise-no,.review-stat {color:var(--clay); font-style:italic}
+.map-node {padding:26px}
+.exercise-list {gap:0}
+.exercise-row {border:none; background:none; border-radius:0; border-top:1px solid var(--line); padding:24px 10px; gap:24px}
+.exercise-row>div,.embedded-exercise>div,.embed-head h3,.row>*:not(svg),.mistake-card-footer>* {min-width:0}
+.exercise-row .exercise-status {font-size:13px}
+.exercise-row .exercise-no {font-size:25px}
+.exercise-summary {max-width:52em}
+.notebook-intro,.review-card:first-child {background:color-mix(in srgb,var(--cover) 45%,var(--surface))}
+.review-list {gap:0}
+.review-list a {padding:14px 0; border-top:1px solid #201e191a}
+.detail-back {font-size:14px; color:var(--muted)}
+.detail-header h1 {margin:16px 0 8px}
+.detail-header .english {font-size:18px; color:var(--clay)}
+.detail-tools {margin:24px 0; gap:10px}
+.detail-grid:not(.comparing) {grid-template-columns:minmax(0,1fr) minmax(240px,24%); gap:32px}
+.article-card {padding:clamp(24px,3vw,48px)}
+.aside-panel {border:0; border-radius:0; border-top:1px solid var(--line); padding:18px 0; background:transparent}
+.aside-title {font:600 17px var(--serif)}
+.aside-title svg,.block-label,.statement-block .block-label,.prose a {color:var(--clay)}
+.aside-list .badge {font-size:11px}
+.aside-list a {gap:10px}
+.aside-list svg {margin-top:4px}
+.prose {overflow-wrap:anywhere}
+.prose a {text-decoration-color:#cf9b89}
+.prose h2,.prose h3 {font-weight:600}
+.prose .katex-display {max-width:100%}
+.prose :is(pre,table) {display:block; max-width:100%; overflow:auto}
+.statement-block,.correction-block {border-left:2px solid var(--clay); padding:20px; background:#faf4ed; border-radius:0 10px 10px 0}
+.remark-block,.reviewtask-block,.hint-section,.solution-gate,.proof-block,.source-pane {border-radius:10px}
+.proof-block summary {padding:16px 20px; font-weight:500}
+.proof-block[open] summary,.hint-section,.solution-gate,.source-pane {background:var(--wash)}
+.source-top .filename {font-size:12px}
+.source-top .btn {flex:none}
+.detail-grid.comparing .article-card {padding:22px}
+.source-code {color:var(--ink)}
+/* Keep long equations and preformatted route diagrams inside their column. */
+.roadmap-content,.review-list,.exercise-list,.aside-list {grid-template-columns:minmax(0,1fr)}
+.prose .katex:not(.katex-display .katex) {
+  display:inline-block; max-width:100%; overflow-x:auto; vertical-align:middle;
+  white-space:normal; padding-block:.12em; margin-block:-.12em;
+}
+.prose .katex-html {overflow-wrap:normal}
+.hint-section .between {flex-wrap:wrap}
+.hint-section .hint-title {display:flex; align-items:center; gap:5px}
+.graph-workspace {border-radius:16px; box-shadow:none}
+.graph-stage {background-color:var(--paper)}
+.graph-type.is-on,.graph-search,.graph-route-item,.graph-layer-controls,.graph-view-controls {border-radius:9px}
+.graph-detail-link,.graph-all:hover {color:var(--clay)}
+.graph-type:hover {background:var(--wash)}
+.graph-type.is-on {border-color:var(--line)}
+.graph-route-copy strong {overflow-wrap:anywhere}
+@media(min-width:1001px){
+  .detail-aside {max-height:calc(100vh - 50px); overflow:auto; padding-right:10px; scrollbar-width:thin}
+}
+@media(max-width:1100px){
+  .page {width:92%}
+  .volume-nav,.tabs {gap:18px}
+  .tab-count {display:none}
+}
+@media(max-width:1000px){
+  .detail-grid:not(.comparing),.roadmap-list {grid-template-columns:minmax(0,1fr)}
+  .detail-grid:not(.comparing) {gap:20px}
+  .volume-cover {gap:14px}
+  .map-node {padding:18px}
+}
+@media(max-width:800px){
+  .page {width:90%}
+  .volume-nav {margin-bottom:22px; gap:14px}
+  .volume-select select {font-size:14px; padding:8px 26px 8px 10px}
+  .volume-select svg {right:6px}
+  .tab {font-size:13px; min-height:54px}
+  .tab svg {display:none}
+  .tabs {gap:18px}
+  .page-footer {gap:15px; font-size:12px; margin-top:32px}
+  .page-footer .save-state {order:2; width:100%}
+  .article-card,.detail-grid.comparing .article-card {padding:18px}
+  .section-head,.course-footer,.notebook-toolbar {flex-wrap:wrap}
+  .chapter {gap:12px; margin-bottom:20px}
+  .chapter em,.graph-heading em {font-size:16px}
+  .graph-heading em {display:none}
+  .section-head h2 {font-size:21px}
+  .volume-cover {display:block; position:relative; padding:24px; margin-bottom:24px}
+  .volume-cover .volume-number {font-size:16px; flex-wrap:wrap; max-width:75%; gap:7px}
+  .volume-cover h1 {font-size:34px; margin:8px 0 14px; max-width:74%}
+  .volume-cover p {font-size:14px; margin-bottom:16px}
+  .volume-art {width:21%; position:absolute; right:5%; top:16px}
+  .volume-art .study {height:78px; stroke-width:.95}
+  .volume-cover .btn,.btn.small,.filter-chip {padding:8px 12px; font-size:13px}
+  .inline-search {width:100%}
+  .detail-header h1 {font-size:29px}
+  .detail-header .english {font-size:16px}
+  .detail-tools {gap:8px}
+  .exercise-row {gap:10px; padding:20px 0; flex-wrap:wrap}
+  .exercise-row>div {flex:1 1 70%}
+  .exercise-row .exercise-status {white-space:normal; max-width:none}
+  .exercise-row .exercise-no {font-size:18px; min-width:20px}
+  .stats .stat {padding:6px; text-align:center; justify-content:center}
+  .stat-icon,.stat-label {display:none}
+  .stat-number span {margin:5px 0 0; display:block; font-size:11px}
+  .source-top .filename {font-size:11px}
+  .graph-heading {flex-wrap:wrap; gap:6px}
+  .graph-count {white-space:normal}
+  .map-practice-link {margin-left:0}
+  .material-card {padding:17px}
+}
+@media(max-width:740px){
+  .volume-nav {display:grid; grid-template-columns:1.3fr repeat(3,1fr); gap:3px; padding:6px 0}
+  .tabs {display:contents}
+  .tab {justify-content:center; min-height:36px; border:0; border-radius:8px}
+  .tab.active {background:var(--wash)}
+  .volume-select select {width:100%; padding:9px 17px 9px 6px; font-size:13px}
+  .volume-select svg {right:4px; width:12px}
+  .volume-select {min-width:0}
+  .exercise-list .exercise-row {display:grid; grid-template-columns:24px minmax(0,1fr) 18px; align-items:start}
+  .exercise-row .exercise-status {grid-column:2; margin:0}
+  .exercise-row>svg {grid-area:1/3}
+  .exercise-row .exercise-no {line-height:26px}
+  .exercise-row .row {gap:6px}
+  .exercise-row .exercise-title {margin:8px 0 4px}
+  .exercise-row .exercise-summary {font-size:15px}
+}
+@media(max-width:600px){
+  .material-grid,.detail-aside,.mistake-grid,.review-grid {grid-template-columns:minmax(0,1fr)}
+  .detail-tools .btn.small,.article-card .btn.small {font-size:13px}
+  .detail-grid,.roadmap-content,.review-list,.exercise-list,.review-grid {min-width:0}
+  .statement-block,.correction-block,.proof-content {padding:14px}
+  .map-node {gap:8px; grid-template-columns:22px minmax(0,1fr) 30px; padding:14px 10px}
+  .course-info,.mistake-card-footer,.mistake-assessment .between {flex-wrap:wrap}
+  .section-head .english-label {font-size:15px}
+}
+@media(max-width:380px){
+  .volume-select select,.tab {font-size:12px}
+  .volume-cover {padding:18px}
+  .volume-cover .btn {padding:8px; font-size:12px}
+  .volume-art .study {height:60px}
+  .filters .filter-chip {font-size:12px; padding:8px 10px}
+}
+@media print{
+  .masthead,.volume-nav,.page-footer,.detail-tools,.detail-aside,.source-pane,.hint-section button,
+  .solution-gate button,.volume-cover .row,.view,figcaption button,.lens {display:none!important}
+  .page {width:100%; padding:0}
+  .article-card {border:none; padding:0}
+  body {background:white; color:black}
+}

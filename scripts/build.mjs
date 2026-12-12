@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { Script } from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import YAML from 'yaml';
@@ -132,10 +133,19 @@ function visit(entry) {
 }
 entries.forEach(visit);
 for (const entry of entries) for (const id of entry.references) byId.get(id).backlinks.push(entry.id);
+// Parse the actual browser entry points as classic scripts, including in --check.
+const template = fs.readFileSync(path.join(root,'web','index.html'),'utf8');
+for (const [,src] of template.matchAll(/<script\b[^>]*\bsrc="(assets\/[^"]+\.js)"/g)) {
+  const filename = path.join(root,'web',src);
+  new Script(fs.readFileSync(filename,'utf8'), {filename});
+}
 const output = path.join(root,'dist');
 if (!process.argv.includes('--check')) {
   fs.mkdirSync(output,{recursive:true});
   fs.cpSync(path.join(root,'web','assets'),path.join(output,'assets'),{recursive:true});
+  // Keep previously shared design-preview links pointing at the current edition.
+  fs.mkdirSync(path.join(output,'prototype'),{recursive:true});
+  fs.copyFileSync(path.join(root,'web','prototype','index.html'),path.join(output,'prototype','index.html'));
   const vendor = path.join(output,'assets','katex');
   fs.mkdirSync(vendor,{recursive:true});
   fs.copyFileSync(path.join(root,'node_modules/katex/dist/katex.min.css'),path.join(vendor,'katex.min.css'));
@@ -144,7 +154,6 @@ if (!process.argv.includes('--check')) {
   fs.rmSync(path.join(output,'source','subjects'),{recursive:true,force:true});
   fs.cpSync(path.join(root,'subjects'),path.join(output,'source','subjects'),{recursive:true});
   const data=JSON.stringify({subjects,entries}).replaceAll('<','\\u003c');
-  const template=fs.readFileSync(path.join(root,'web','index.html'),'utf8');
   fs.writeFileSync(path.join(output,'index.html'),template.replace('<!-- CONTENT_DATA -->',()=>`<script type="application/json" id="content-data">${data}</script>`));
   fs.writeFileSync(path.join(output,'.nojekyll'),'');
 }

@@ -1,0 +1,129 @@
+// Parametric surfaces in object space. Project each quadrilateral after rotation.
+(() => {
+  const {sin, cos, PI} = Math;
+  const tau = 2 * PI;
+  const shapes = [
+    ['波纹环面', (u,v) => {
+      const r = 0.41 + 0.08*cos(3*u);
+      return [(1+r*cos(v))*cos(u), (1+r*cos(v))*sin(u), r*sin(v)+0.29*sin(2*u+.3)];
+    }],
+    ['莫比乌斯带', (u,v) => {
+      const w = (v/PI-1)*.52;
+      return [(1+w*cos(u/2))*cos(u),(1+w*cos(u/2))*sin(u),w*sin(u/2)];
+    }],
+    ['双曲抛物面', (u,v) => {
+      const x = u/PI-1, y = v/PI-1;
+      return [x,y,.78*(x*x-y*y)];
+    }]
+  ];
+  const canvas = document.querySelector('#surface');
+  const ctx = canvas.getContext('2d', {willReadFrequently:true});
+  const spin = document.querySelector('#spin');
+  let index = 0, yaw = .5, pitch = .62, drag, frame, last = 0;
+  let mesh, running = false;
+  function buildMesh() {
+    const rows = index===2 ? 40 : 88;
+    const cols = index===1 ? 18 : 30;
+    mesh = Array.from({length:rows+1},(_,i) =>
+      Array.from({length:cols+1},(_,j) => shapes[index][1](tau*i/rows,tau*j/cols)));
+    document.querySelector('#figureTitle').textContent = 'Fig. '+(index+1)+'　'+shapes[index][0];
+  }
+  function project([x,y,z]) {
+    const a = x*cos(yaw)-y*sin(yaw), b = x*sin(yaw)+y*cos(yaw);
+    const top = b*sin(pitch)+z*cos(pitch);
+    return [a*.96+top*.28,top*.96-a*.28,z*sin(pitch)-b*cos(pitch)];
+  }
+  const paper = getComputedStyle(canvas).getPropertyValue('--paper').trim();
+  const ink = getComputedStyle(canvas).color;
+  const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
+  const lens = document.querySelector('.lens');
+  const hideLens = () => lens.classList.remove('active');
+
+  function moveLens(e) {
+    if (e.pointerType !== 'mouse' || reducedMotion.matches || drag) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left, y = e.clientY - rect.top;
+    // The paper-filled mesh is opaque. Leave its hole and the surrounding space empty.
+    const alpha = ctx.getImageData(x*canvas.width/rect.width, y*canvas.height/rect.height, 1, 1).data[3];
+    if (!alpha) return hideLens();
+    lens.classList.toggle('following', lens.classList.contains('active'));
+    lens.style.setProperty('--x', x+'px');
+    lens.style.setProperty('--y', y+'px');
+    lens.classList.add('active');
+  }
+  canvas.addEventListener('pointermove', moveLens);
+  canvas.addEventListener('pointerleave', hideLens);
+  canvas.addEventListener('pointercancel', hideLens);
+  window.addEventListener('blur', hideLens);
+
+  function draw() {
+    ctx.setTransform(2,0,0,2,600,360);
+    ctx.clearRect(-300,-180,600,360);
+    const points = mesh.map(row=>row.map(project));
+    const scale = Math.min(141, 156/Math.max(...points.flat().map(p=>Math.abs(p[1]))));
+    const faces = [];
+    for (let i=1;i<points.length;i++) {
+      for (let j=1;j<points[i].length;j++) {
+        const p=points[i-1][j-1], q=points[i][j-1], r=points[i][j], s=points[i-1][j];
+        faces.push({vertices:[p,q,r,s],depth:p[2]+q[2]+r[2]+s[2]});
+      }
+    }
+    faces.sort((a,b)=>a.depth-b.depth);
+    ctx.lineWidth = .92;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = ink;
+    ctx.fillStyle = paper;
+    for(const {vertices} of faces) {
+      ctx.beginPath();
+      for(const [x,y] of vertices) ctx.lineTo(x*scale,-y*scale);
+      ctx.closePath();ctx.fill();ctx.stroke();
+    }
+  }
+  function animate(now) {
+    if (now-last>=40) {
+      yaw += Math.min(80,now-last)*.00032;
+      last=now;draw();
+    }
+    frame=requestAnimationFrame(animate);
+  }
+  function rotate(auto) {
+    running=auto;
+    cancelAnimationFrame(frame);
+    spin.setAttribute('aria-pressed',String(auto));
+    spin.innerHTML=auto?'Ⅱ':'<svg viewBox="0 0 24 24"><path d="M6 4 19 12 6 20Z"/></svg>';
+    if(auto) frame=requestAnimationFrame(animate);
+  }
+  canvas.onpointerdown = e=>{
+    hideLens();
+    rotate(false);
+    canvas.setPointerCapture(e.pointerId);
+    drag=[e.clientX,e.clientY];
+  };
+  canvas.onlostpointercapture=()=>drag=null;
+  canvas.onpointermove=e=>{
+    if(!drag)return;
+    yaw+=(e.clientX-drag[0])*.009;
+    pitch-=(e.clientY-drag[1])*.009;
+    drag=[e.clientX,e.clientY];draw();
+  };
+  canvas.onkeydown=e=>{
+    if(!e.key.startsWith('Arrow'))return;
+    e.preventDefault();hideLens();rotate(false);
+    yaw+=({ArrowLeft:-.12,ArrowRight:.12}[e.key]||0);
+    pitch+=({ArrowDown:-.12,ArrowUp:.12}[e.key]||0);
+    draw();
+  };
+  function change(delta) {
+    index=(index+delta+shapes.length)%shapes.length;
+    yaw=.5;pitch=.62;buildMesh();draw();
+    if (delta && !reducedMotion.matches) {
+      canvas.animate([{opacity:.4,transform:'translateY(6px)'},{opacity:1,transform:'none'}],
+        {duration:420,easing:'ease-out'});
+    }
+  }
+  document.querySelector('#prev').onclick=()=>change(-1);
+  document.querySelector('#next').onclick=()=>change(1);
+  spin.onclick=()=>rotate(!running);
+  window.pauseFolioSurface = () => { hideLens(); rotate(false); };
+  change(0);rotate(false);
+})();
