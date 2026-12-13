@@ -146,6 +146,7 @@ if (!process.argv.includes('--check')) {
   // Keep previously shared design-preview links pointing at the current edition.
   fs.mkdirSync(path.join(output,'prototype'),{recursive:true});
   fs.copyFileSync(path.join(root,'web','prototype','index.html'),path.join(output,'prototype','index.html'));
+  fs.copyFileSync(path.join(root,'web','assets','favicon.svg'),path.join(output,'prototype','mark.svg'));
   const vendor = path.join(output,'assets','katex');
   fs.mkdirSync(vendor,{recursive:true});
   fs.copyFileSync(path.join(root,'node_modules/katex/dist/katex.min.css'),path.join(vendor,'katex.min.css'));

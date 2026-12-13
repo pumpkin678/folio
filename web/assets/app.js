@@ -100,7 +100,16 @@
     const count=key=>key==='roadmaps'?maps(s.slug).filter(e=>mapPurpose(e)!=='practice').length:key==='practice'?maps(s.slug,'practice').length:key==='mistakes'?items(s.slug,'mistake').filter(e=>e.kind==='observed').length:items(s.slug,key.slice(0,-1)).length;
     return `<nav class="tabs" aria-label="学科内容">${[['overview','grid'],['materials','book'],['graph','graph'],['roadmaps','route'],['practice','pen'],['exercises','layers'],['mistakes','refresh']].map(([key,name])=>`<a class="tab ${selected===key?'active':''}" href="${url(s.slug,key)}" ${selected===key?'aria-current="page"':''}>${icon(name,'sm')}${labels[key]}${['overview','graph'].includes(key)?'':`<span class="tab-count">${count(key)}</span>`}</a>`).join('')}</nav>`;
   }
-  function shell(s,body){
+  function volumeSelector(s){
+    if(window.matchMedia('(pointer: coarse)').matches){
+      const options=data.subjects.map(subject=>
+        `<option value="${h(subject.slug)}" ${s.slug===subject.slug?'selected':''}>${h(subject.title)}</option>`
+      ).join('');
+      return `<label class="volume-select">
+        <select id="switch-subject" aria-label="切换学科">${options}</select>
+        ${icon('down','sm')}
+      </label>`;
+    }
     const options=data.subjects.map(subject=>{
       const active=s.slug===subject.slug;
       const number=String(subject.order).padStart(2,'0');
@@ -109,12 +118,15 @@
         ${active?icon('check','sm'):''}
       </a>`;
     }).join('');
+    return `<details class="volume-select">
+      <summary id="switch-subject" aria-label="切换学科，当前为${h(s.title)}">${h(s.title)}${icon('down','sm')}</summary>
+      <nav class="volume-menu" aria-label="切换学科">${options}</nav>
+    </details>`;
+  }
+  function shell(s,body){
     return `<div class="page" data-view="${h(current.view)}" data-volume="${h(s.order)}">
       <div class="volume-nav">
-        <details class="volume-select">
-          <summary id="switch-subject" aria-label="切换学科，当前为${h(s.title)}">${h(s.title)}${icon('down','sm')}</summary>
-          <nav class="volume-menu" aria-label="切换学科">${options}</nav>
-        </details>
+        ${volumeSelector(s)}
         ${tabs(s,current.view)}
       </div>
       ${subjectHeader(s)}${body}
@@ -367,6 +379,9 @@
     event.preventDefault();
     (app.hidden?front.home:app).focus();
   };
+  app.addEventListener('change',event=>{
+    if(event.target.id==='switch-subject')location.hash=url(event.target.value);
+  });
   function closeVolumeMenu(event){
     const menu=app.querySelector('.volume-select[open]');
     if(menu && (!menu.contains(event.target) || (event.type==='click' && event.target.closest('a')))){

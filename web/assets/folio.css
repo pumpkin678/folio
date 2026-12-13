@@ -45,15 +45,11 @@ body {margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 var(--s
 #graph {border:1px solid #c8c5bd}
 #home figure {min-width:0}
 .plate {position:relative; isolation:isolate; background:var(--paper)}
-/* White difference-blending inverts both the paper and the ink underneath. */
 .lens {
-  position:absolute; top:0; left:0; pointer-events:none; visibility:hidden;
-  width:clamp(68px,7vw,100px); aspect-ratio:1; border-radius:50%;
-  background:white; mix-blend-mode:difference;
-  translate:-50% -50%; transform:translate(var(--x),var(--y));
+  position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
+  mix-blend-mode:difference; opacity:0; transition:opacity 140ms ease-out;
 }
-.lens.active {visibility:visible}
-.lens.following {transition:transform 80ms ease-out}
+.lens.active {opacity:1; transition-duration:190ms}
 #surface {width:100%; height:auto; display:block; cursor:grab; touch-action:none}
 #surface:active {cursor:grabbing}
 #home figcaption {justify-content:center; gap:6px; font:italic 14px var(--serif); color:var(--muted); margin-top:10px}

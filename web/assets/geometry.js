@@ -37,20 +37,54 @@
   const ink = getComputedStyle(canvas).color;
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const lens = document.querySelector('.lens');
-  const hideLens = () => lens.classList.remove('active');
+  const light = lens.getContext('2d');
+  let lightFrame, radius;
+  const trail = [];
+  const lifetime = 165;
+
+  function hideLens() {
+    lens.classList.remove('active');
+    cancelAnimationFrame(lightFrame);
+    lightFrame = null;
+    trail.length = 0;
+  }
+
+  function paintLight(now) {
+    lightFrame = null;
+    light.clearRect(0,0,lens.width,lens.height);
+    light.fillStyle = '#fff';
+    // Sample the path at fixed time intervals so echoes look alike at 60 and 120 Hz.
+    const head = trail[trail.length-1];
+    let i = trail.length-1;
+    for (let step=0;step<6;step++) {
+      const time = Math.max(now,head.time) - step*lifetime/6;
+      while (i>0 && trail[i-1].time >= time) i--;
+      const b = trail[i], a = trail[i-1] || b;
+      const t = b.time===a.time ? 1 : Math.min(1,(time-a.time)/(b.time-a.time));
+      const x = a.x+(b.x-a.x)*t, y = a.y+(b.y-a.y)*t;
+      if (Math.hypot(x-head.x,y-head.y) > 2.8*radius) break;
+      const weight = 1-step/6;
+      light.globalAlpha = step===0 ? 1 : .72*weight;
+      light.beginPath();
+      light.arc(x,y,radius*(.3+.7*weight),0,tau);
+      light.fill();
+    }
+    while (trail.length>1 && now-trail[1].time >= lifetime) trail.shift();
+    if (trail.length>1) lightFrame = requestAnimationFrame(paintLight);
+  }
 
   function moveLens(e) {
     if (e.pointerType !== 'mouse' || reducedMotion.matches || drag) return;
     const rect = canvas.getBoundingClientRect();
-    const x = e.clientX - rect.left, y = e.clientY - rect.top;
-    // The paper-filled mesh is opaque. Leave its hole and the surrounding space empty.
-    const alpha = ctx.getImageData(x*canvas.width/rect.width, y*canvas.height/rect.height, 1, 1).data[3];
-    if (!alpha) return hideLens();
-    lens.classList.toggle('following', lens.classList.contains('active'));
-    lens.style.setProperty('--x', x+'px');
-    lens.style.setProperty('--y', y+'px');
+    const scale = canvas.width/rect.width;
+    const x = (e.clientX-rect.left)*scale, y = (e.clientY-rect.top)*scale;
+    if (!ctx.getImageData(x,y,1,1).data[3]) return hideLens();
+    radius = Math.min(50,Math.max(34,innerWidth*.035))*scale;
+    trail.push({x,y,time:performance.now()});
     lens.classList.add('active');
+    if (!lightFrame) lightFrame = requestAnimationFrame(paintLight);
   }
+  reducedMotion.addEventListener('change',hideLens);
   canvas.addEventListener('pointermove', moveLens);
   canvas.addEventListener('pointerleave', hideLens);
   canvas.addEventListener('pointercancel', hideLens);
@@ -114,6 +148,7 @@
     draw();
   };
   function change(delta) {
+    hideLens();
     index=(index+delta+shapes.length)%shapes.length;
     yaw=.5;pitch=.62;buildMesh();draw();
     if (delta && !reducedMotion.matches) {
