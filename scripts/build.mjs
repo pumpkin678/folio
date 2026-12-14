@@ -1,4 +1,5 @@
 import fs from 'node:fs';
+import { createHash } from 'node:crypto';
 import { Script } from 'node:vm';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -155,7 +156,12 @@ if (!process.argv.includes('--check')) {
   fs.rmSync(path.join(output,'source','subjects'),{recursive:true,force:true});
   fs.cpSync(path.join(root,'subjects'),path.join(output,'source','subjects'),{recursive:true});
   const data=JSON.stringify({subjects,entries}).replaceAll('<','\\u003c');
-  fs.writeFileSync(path.join(output,'index.html'),template.replace('<!-- CONTENT_DATA -->',()=>`<script type="application/json" id="content-data">${data}</script>`));
+  // Keep Pages caches from reusing stale styles or scripts with new markup.
+  const html = template.replace(/\b(src|href)="(assets\/[^"]+\.(?:js|css|svg))"/g, (_,attr,src) => {
+    const version = createHash('sha256').update(fs.readFileSync(path.join(output,src))).digest('hex').slice(0,12);
+    return `${attr}="${src}?v=${version}"`;
+  });
+  fs.writeFileSync(path.join(output,'index.html'),html.replace('<!-- CONTENT_DATA -->',()=>`<script type="application/json" id="content-data">${data}</script>`));
   fs.writeFileSync(path.join(output,'.nojekyll'),'');
 }
 console.log(`${process.argv.includes('--check')?'Validated':'Built'} ${subjects.length} subjects, ${entries.filter(e=>e.category==='material').length} materials, ${entries.filter(e=>e.category==='roadmap').length} roadmaps, ${entries.filter(e=>e.category==='exercise').length} exercises, ${entries.filter(e=>e.category==='mistake').length} correction/review records. All references, prerequisite cycles, semantic blocks, and LaTeX checked.`);
