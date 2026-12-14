@@ -38,7 +38,10 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const lens = document.querySelector('.lens');
   const light = lens.getContext('2d');
-  let lightFrame, radius;
+  const gold = document.querySelector('.lens-gold').getContext('2d');
+  const entrance = 260;
+  lens.parentElement.style.setProperty('--lens-duration', entrance+'ms');
+  let lightFrame, radius, entered;
   const trail = [];
   const lifetime = 165;
 
@@ -55,6 +58,8 @@
     light.fillStyle = '#fff';
     // Sample the path at fixed time intervals so echoes look alike at 60 and 120 Hz.
     const head = trail[trail.length-1];
+    const progress = Math.min(1, Math.max(0, now-entered)/entrance);
+    const size = radius * (1 - (1-progress)**2);
     let i = trail.length-1;
     for (let step=0;step<6;step++) {
       const time = Math.max(now,head.time) - step*lifetime/6;
@@ -62,15 +67,25 @@
       const b = trail[i], a = trail[i-1] || b;
       const t = b.time===a.time ? 1 : Math.min(1,(time-a.time)/(b.time-a.time));
       const x = a.x+(b.x-a.x)*t, y = a.y+(b.y-a.y)*t;
-      if (Math.hypot(x-head.x,y-head.y) > 2.8*radius) break;
+      if (Math.hypot(x-head.x,y-head.y) > 2.8*size) break;
       const weight = 1-step/6;
       light.globalAlpha = step===0 ? 1 : .72*weight;
       light.beginPath();
-      light.arc(x,y,radius*(.3+.7*weight),0,tau);
+      light.arc(x,y,size*(.3+.7*weight),0,tau);
       light.fill();
     }
+    // Tint the combined silhouette once, including the fading echoes.
+    gold.globalCompositeOperation = 'copy';
+    gold.drawImage(lens,0,0);
+    gold.globalCompositeOperation = 'source-in';
+    const tint = gold.createLinearGradient(head.x-size,head.y-size,head.x+size,head.y+size);
+    tint.addColorStop(0,'#e7bd6259');
+    tint.addColorStop(.48,'#b78b2470');
+    tint.addColorStop(1,'#edbc4f38');
+    gold.fillStyle = tint;
+    gold.fillRect(0,0,lens.width,lens.height);
     while (trail.length>1 && now-trail[1].time >= lifetime) trail.shift();
-    if (trail.length>1) lightFrame = requestAnimationFrame(paintLight);
+    if (progress<1 || trail.length>1) lightFrame = requestAnimationFrame(paintLight);
   }
 
   function moveLens(e) {
@@ -80,7 +95,9 @@
     const x = (e.clientX-rect.left)*scale, y = (e.clientY-rect.top)*scale;
     if (!ctx.getImageData(x,y,1,1).data[3]) return hideLens();
     radius = Math.min(50,Math.max(34,innerWidth*.035))*scale;
-    trail.push({x,y,time:performance.now()});
+    const time = performance.now();
+    if (!trail.length) entered = time;
+    trail.push({x,y,time});
     lens.classList.add('active');
     if (!lightFrame) lightFrame = requestAnimationFrame(paintLight);
   }

@@ -45,11 +45,13 @@ body {margin:0; background:var(--paper); color:var(--ink); font:15px/1.5 var(--s
 #graph {border:1px solid #c8c5bd}
 #home figure {min-width:0}
 .plate {position:relative; isolation:isolate; background:var(--paper)}
-.lens {
+.lens,.lens-gold {
   position:absolute; inset:0; width:100%; height:100%; pointer-events:none;
-  mix-blend-mode:difference; opacity:0; transition:opacity 140ms ease-out;
+  opacity:0; transition:opacity 140ms ease-out;
 }
-.lens.active {opacity:1; transition-duration:190ms}
+.lens {mix-blend-mode:difference}
+.lens-gold {mix-blend-mode:hard-light}
+.lens.active,.lens.active + .lens-gold {opacity:1; transition-duration:var(--lens-duration)}
 #surface {width:100%; height:auto; display:block; cursor:grab; touch-action:none}
 #surface:active {cursor:grabbing}
 #home figcaption {justify-content:center; gap:6px; font:italic 14px var(--serif); color:var(--muted); margin-top:10px}
@@ -186,5 +188,5 @@ canvas.study {object-fit:contain; mix-blend-mode:multiply}
 @media(prefers-reduced-motion:reduce){
   * {transition:none!important}
   .card:hover .study {transform:none}
-  .lens {display:none}
+  .lens,.lens-gold {display:none}
 }
