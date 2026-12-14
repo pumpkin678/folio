@@ -38,7 +38,7 @@
   const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)');
   const lens = document.querySelector('.lens');
   const light = lens.getContext('2d');
-  const gold = document.querySelector('.lens-gold').getContext('2d');
+  const mask = document.querySelector('.lens-gold').getContext('2d');
   const entrance = 260;
   lens.parentElement.style.setProperty('--lens-duration', entrance+'ms');
   let lightFrame, radius, entered;
@@ -75,15 +75,15 @@
       light.fill();
     }
     // Tint the combined silhouette once, including the fading echoes.
-    gold.globalCompositeOperation = 'copy';
-    gold.drawImage(lens,0,0);
-    gold.globalCompositeOperation = 'source-in';
-    const tint = gold.createLinearGradient(head.x-size,head.y-size,head.x+size,head.y+size);
-    tint.addColorStop(0,'#e7bd6259');
-    tint.addColorStop(.48,'#b78b2470');
-    tint.addColorStop(1,'#edbc4f38');
-    gold.fillStyle = tint;
-    gold.fillRect(0,0,lens.width,lens.height);
+    mask.globalCompositeOperation = 'copy';
+    mask.drawImage(lens,0,0);
+    mask.globalCompositeOperation = 'source-in';
+    const tint = mask.createLinearGradient(head.x-size,head.y-size,head.x+size,head.y+size);
+    tint.addColorStop(0,'#d5805a55');
+    tint.addColorStop(.48,'#b74d2c60');
+    tint.addColorStop(1,'#c76a4938');
+    mask.fillStyle = tint;
+    mask.fillRect(0,0,lens.width,lens.height);
     while (trail.length>1 && now-trail[1].time >= lifetime) trail.shift();
     if (progress<1 || trail.length>1) lightFrame = requestAnimationFrame(paintLight);
   }
